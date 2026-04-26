@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Assistant</title>
+    <style>
+#chatbox {
+    height: 300px;
+    overflow-y: auto;
+    border: 1px solid black;
+    padding: 10px;
+    background: #f9f9f9;
+}
+
+.user {
+    text-align: right;
+    margin: 5px;
+    color: blue;
+}
+
+.bot {
+    text-align: left;
+    margin: 5px;
+    color: green;
+}
+</style>
+</head>
+<body>
+
+<h2>AI Multi-Service Assistant</h2>
+
+<div id="chatbox" style="height:300px; overflow:auto; border:1px solid black; padding:10px;"></div>
+
+<input type="text" id="msg">
+<button onclick="sendMessage()">Send</button>
+
+<p><b>Reply:</b> <span id="reply"></span></p>
+
+<script>
+    document.getElementById("msg").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") sendMessage();
+});
+async function sendMessage() {
+
+    let message = document.getElementById("msg").value;
+
+    if (!message) return;
+
+    let chatbox = document.getElementById("chatbox");
+
+    // show user message
+    chatbox.innerHTML += "<div class='user'>You: " + message + "</div>";
+    chatbox.innerHTML += "<div class='bot'>Bot is typing...</div>";
+    let response = await fetch("http://127.0.0.1:5000/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message: message })
+    });
+
+    let data = await response.json();
+
+    // show bot reply
+    chatbox.innerHTML += "<div class='bot'>Bot: " + data.reply + "</div>";
+
+    document.getElementById("msg").value = "";
+    chatbox.scrollTop = chatbox.scrollHeight;
+}
+</script>
+
+</body>
+</html>
